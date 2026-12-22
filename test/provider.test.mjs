@@ -6,7 +6,10 @@ import { generateText, streamText, tool, isStepCount } from 'ai';
 import { z } from 'zod';
 import { createR0, r0, R0Error } from '../src/index.mjs';
 
+// R0_TEST_CODE (optional): a credit code with a few uses (tools/make-code.sh 20 --uses 3 on the r0 server; one use per client the tests make) pays the live
+// calls, so a run against r0 itself does not use up that address's free credits.
 const api = process.env.R0_TEST_API, live = { skip: !api, timeout: 40_000 };
+const pay = process.env.R0_TEST_CODE ? { code: process.env.R0_TEST_CODE, creditsFile: false } : { free: true };
 const chunk = (delta, finish = null, r0) => ({ id: '1', object: 'chat.completion.chunk', created: 1, model: 'm', choices: [{ index: 0, delta, finish_reason: finish }], ...(r0 ? { r0 } : {}) });
 /** A provider whose r0 client is replaced by `create`. */
 function stub(create) {
@@ -16,7 +19,7 @@ function stub(create) {
 }
 
 test('an answer with its receipt, checked afterwards', live, async () => {
-  const p = createR0({ free: true, api });
+  const p = createR0({ ...pay, api });
   const { text, providerMetadata, usage } = await generateText({ model: p('auto'), instructions: 'Be brief.', prompt: 'Say hello' });
   assert.ok(text.length > 5); assert.ok(usage.outputTokens > 0);
   assert.equal(providerMetadata.r0.verification.state, 'demo');
@@ -24,7 +27,7 @@ test('an answer with its receipt, checked afterwards', live, async () => {
   assert.equal(c.ok, true); assert.deepEqual(c.checks.filter((x) => x.status === 'fail'), []);
 });
 test('a streamed answer: the same receipt at the end', live, async () => {
-  const s = streamText({ model: createR0({ free: true, api })(), prompt: 'Say hello' });
+  const s = streamText({ model: createR0({ ...pay, api })(), prompt: 'Say hello' });
   let text = '', n = 0; for await (const t of s.textStream) { text += t; n++; }
   assert.ok(n > 2); assert.equal((await s.finalStep).providerMetadata.r0.receipt.content.answer, text);
 });
