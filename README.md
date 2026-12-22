@@ -38,6 +38,7 @@ receipt is in the last step's `providerMetadata`.
   out, in your process, and nothing else.
 - `wallet`: `{ address, signTypedData }`, for a wallet that signs itself.
 - `credits`: credits you already have; nothing is ever bought.
+- `code`: a credit code from r0 (`r0c-...`), claimed once at the first call; the credits are ordinary blind credits r0 cannot link to the code.
 - `free: true`: the free tier. For programs, not in web pages.
 
 ## Receipts and errors
