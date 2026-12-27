@@ -64,3 +64,13 @@ test('auto leaves the choice to r0; other kinds of models are refused; options a
   assert.deepEqual(seen.map((b) => b.model), [undefined, 'a/b']);
   assert.throws(() => p.embeddingModel('e'), R0Error); assert.throws(() => createR0({}), /exactly one/); assert.equal(typeof r0, 'function');
 });
+
+// NIGHT-4j: ai 5 and 6 take an older model interface and fail every call with "Unsupported model version v4"; npm must
+// say so at install, so `ai` 7 is a peer dependency, and the README says it in words.
+test('ai 7 is a peer dependency, and the README names the error of older versions', async () => {
+  const fs = await import('node:fs');
+  const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.equal(pkg.peerDependencies?.ai, '^7.0.0');
+  assert.match(pkg.devDependencies.ai, /^7\./);
+  assert.match(fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8'), /Unsupported model version v4/);
+});

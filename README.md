@@ -12,7 +12,7 @@ Status: test network. Payment uses test USDC on Base Sepolia, which has no value
 npm install @r0computer/ai-sdk ai
 ```
 
-Node.js 22 or newer, AI SDK 7.
+Node.js 22 or newer, AI SDK 7 (`ai` 7.x). With `ai` 5 or 6 every call fails with "Unsupported model version v4": those versions take an older model interface. From version 0.1.13 npm says so at install, as `ai` 7 is a peer dependency.
 
 ## Use
 
